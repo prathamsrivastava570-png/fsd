@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Form</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 500px;
+      margin: 40px auto;
+      padding: 20px;
+      background: #f2f5f9;
+    }
+
+    form {
+      background: white;
+      padding: 24px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px #0002;
+    }
+
+    label {
+      display: block;
+      margin-top: 14px;
+    }
+
+    input, select, button {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 10px;
+      margin-top: 6px;
+      font-size: 16px;
+    }
+
+    button {
+      margin-top: 20px;
+      border: 0;
+      border-radius: 6px;
+      background: #2259c5;
+      color: white;
+      cursor: pointer;
+    }
+
+    #result {
+      margin-top: 20px;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <form id="studentForm">
+    <h1>Student Registration</h1>
+
+    <label for="name">Student name</label>
+    <input id="name" name="name" type="text" required>
+
+    <label for="age">Age</label>
+    <input id="age" name="age" type="number" min="1" max="120" required>
+
+    <label for="course">Course</label>
+    <input id="course" name="course" type="text" required>
+
+    <button type="submit">Submit</button>
+    <div id="result" aria-live="polite"></div>
+  </form>
+<script>
+  const API = "http://localhost:5000/students";
+
+  document
+    .getElementById("studentForm")
+    .addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      const student = {
+        name: document.getElementById("name").value.trim(),
+        age: Number(document.getElementById("age").value),
+        course: document.getElementById("course").value.trim()
+      };
+
+      const result = document.getElementById("result");
+      result.textContent = "Saving...";
+
+      try {
+        const response = await fetch(API, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(student)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || "Could not save student");
+        }
+
+        result.textContent = `Saved to MongoDB!\n${JSON.stringify(data, null, 2)}`;
+        this.reset();
+      } catch (error) {
+        result.textContent =
+          "Save nahi hua. Check karo ki Express server aur MongoDB chal rahe hain.\n" +
+          error.message;
+      }
+    });
+</script>
+  
+</body>
+</html>
